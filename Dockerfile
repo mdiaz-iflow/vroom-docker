@@ -13,18 +13,19 @@ RUN echo "Updating apt-get and installing dependencies..." && \
   libglpk-dev \
 	pkg-config
 
-ARG VROOM_EXPRESS_RELEASE=master
+ARG VROOM_EXPRESS_RELEASE=v0.12.0
 
 # clone here, since the runner image doesn't have git installed
 RUN echo "Cloning and installing vroom-express release/branch ${VROOM_EXPRESS_RELEASE}..." && \
     git clone --branch $VROOM_EXPRESS_RELEASE --single-branch https://github.com/VROOM-Project/vroom-express.git
 
-ARG VROOM_RELEASE=master
+ARG VROOM_RELEASE=main
+ARG VROOM_BUILD_JOBS=2
 
 RUN echo "Cloning and installing vroom release/branch ${VROOM_RELEASE}..." && \
-    git clone --branch $VROOM_RELEASE  --single-branch --recurse-submodules https://github.com/VROOM-Project/vroom.git && \
+    git clone --branch $VROOM_RELEASE  --single-branch --recurse-submodules https://github.com/mdiaz-iflow/vroom.git && \
     cd vroom && \
-    make -C /vroom/src -j$(nproc)
+    make -C /vroom/src -j"${VROOM_BUILD_JOBS}"
 
 
 FROM node:20-bookworm-slim as runstage
